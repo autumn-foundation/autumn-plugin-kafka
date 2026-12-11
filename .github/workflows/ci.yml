@@ -11,6 +11,8 @@ env:
   # Pinned, so that a new lint in a new Rust release does not fail CI.
   RUST_TOOLCHAIN: "1.97.0"
 
+# Each step runs one `cargo xtask` task. `cargo xtask list` shows the
+# commands, and `cargo xtask ci` runs the same gates locally.
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -21,12 +23,12 @@ jobs:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all --check
+      - run: cargo xtask fmt
       # `--all-targets` includes the examples.
-      - run: cargo clippy --all-targets
-      - run: cargo doc --no-deps
-        env:
-          RUSTDOCFLAGS: -D warnings
+      - run: cargo xtask clippy
+      - name: The xtask crate and the CI guards
+        run: cargo xtask self-check
+      - run: cargo xtask doc
 
   msrv:
     runs-on: ubuntu-latest
@@ -34,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.97.0
       - uses: Swatinem/rust-cache@v2
-      - run: cargo check --all-targets
+      - run: cargo xtask msrv
 
   test:
     runs-on: ubuntu-latest
@@ -56,10 +58,7 @@ jobs:
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --all-targets
-      - run: cargo test --doc
+      - run: cargo xtask test
       # The examples run their self-check, so that they cannot rot.
-      - name: Example self-check (memory broker)
-        run: cargo run --example orders -- --check --memory
-      - name: Example self-check (Kafka)
-        run: cargo run --example orders -- --check
+      - name: Example self-checks (memory broker, then Kafka)
+        run: cargo xtask examples

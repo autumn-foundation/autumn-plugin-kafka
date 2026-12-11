@@ -11,6 +11,10 @@ keywords = ["autumn", "kafka", "plugin", "messaging", "web"]
 categories = ["web-programming", "asynchronous"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "Cargo.toml"]
 
+[workspace]
+# The xtask crate is the task runner. It is not published.
+members = [".", "xtask"]
+
 [features]
 default = []
 # Pass-through features of `rdkafka`.
